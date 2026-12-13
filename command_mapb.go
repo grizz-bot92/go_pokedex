@@ -1,45 +1,27 @@
 package main
 
-import(
-	"encoding/json"
-	"io"
+import (
+	"errors"
 	"fmt"
-	"net/http"
 )
 
 
-func commandMapb(c *config) error {
-	if c.previous == nil{
-		fmt.Println("you're on the first page")
-		return nil
+func commandMapb(cfg *config) error {
+	if cfg.previous == nil {
+		return errors.New("you're on the first page")
 	}
-
-	locations := *c.previous
-
-	resp, err := http.Get(locations)
-
+	
+	locationResp, err := cfg.pokeapiClient.ListLocations(cfg.previous)
 	if err != nil{
 		return err
 	}
 
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil{
-		return err
-	}
-
-	var locationArea LocationArea
-	if err := json.Unmarshal(body, &locationArea); err != nil{
-		return err
-	}
-
-	for _, result := range locationArea.Results{
+	for _, result := range locationResp.Results{
 		fmt.Println(result.Name)
 	}
 
-	c.next = locationArea.Next
-	c.previous = locationArea.Previous
+	cfg.next = locationResp.Next
+	cfg.previous = locationResp.Previous
 
 	return nil
 }

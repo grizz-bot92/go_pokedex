@@ -2,6 +2,7 @@ package main
 
 import (
 	"strings"
+	"github.com/grizz-bot92/go_pokedex/internal/pokeapi"
 )
 
 
@@ -19,26 +20,15 @@ type config struct{
 	commands map[string]cliCommand
 	next  *string
 	previous  *string
+	pokeapiClient pokeapi.Client
 }
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(c *config)error
+	callback    func(cfg *config)error
 }
 
-type Results struct {
-	Name string  `json:"name"`
-	Url string   `json:"url"`	
-}
-
-type LocationArea struct {
-	Count int   `json:"count"`
-	Next *string  `json:"next"`
-	Previous *string  `json:"previous"`
-	Results  []Results  `json:"results"`
-
-}
 
 func getCommands()map[string]cliCommand{
 	return map[string]cliCommand{

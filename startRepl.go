@@ -19,6 +19,7 @@ func startRepl(cfg *config) {
 		scanner.Scan()
 
 		inputText := cleanInput(scanner.Text())
+		if len(inputText) == 0 { continue }		
 		commandName := inputText[0]
 
 		value, ok := cfg.commands[commandName]
